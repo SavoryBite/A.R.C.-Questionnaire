@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050505">
+<title>异常接触倾向测试｜𝓐.𝓡.𝓒.</title>
+<style>
+:root{--bg:#050505;--panel:#0b0b0b;--line:#333;--text:#e6e6e6;--muted:#929292;--red:#b51f2a;--red2:#e0444d}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text)}
+body{font-family:"Noto Serif SC","Songti SC","STSong",serif;display:flex;justify-content:center;align-items:center;padding:26px 15px;background:radial-gradient(ellipse at center,#101010 0%,#070707 55%,#020202 100%)}
+button{font:inherit}
+.shell{width:min(780px,100%);min-height:600px;display:flex;flex-direction:column;justify-content:center}
+.top{display:flex;justify-content:space-between;color:#666;font:10px Arial,sans-serif;letter-spacing:.16em;margin:0 2px 18px}
+.panel{border:1px solid #343434;background:rgba(8,8,8,.94);padding:clamp(22px,5vw,46px);box-shadow:0 24px 90px #000}
+.hidden{display:none!important}
+.brand{text-align:center;margin:4px auto 42px}
+.brandmark{font-family:"Baskerville","Times New Roman",serif;font-style:italic;font-size:clamp(48px,9vw,72px);letter-spacing:.08em;color:#dedede}
+.brandline{height:1px;width:min(510px,90%);margin:14px auto;background:linear-gradient(90deg,transparent,#777,transparent)}
+.brandname{font-family:"Baskerville","Times New Roman",serif;font-style:italic;color:#aaa;font-size:clamp(12px,2.5vw,17px);letter-spacing:.02em}
+h1{font-size:clamp(23px,4vw,31px);font-weight:400;text-align:center;letter-spacing:.12em;margin:0 0 24px}
+h2{font-size:20px;font-weight:400;letter-spacing:.08em;margin:0 0 18px}
+p{font-size:14px;line-height:2.05;color:#c7c7c7;margin:10px 0}
+.small{font-size:12px;color:#888;line-height:1.95}
+.center{text-align:center}
+.rule{height:1px;background:#343434;margin:25px 0}
+.notice{border:1px solid #383838;padding:16px 18px;margin:22px 0;color:#aaa;font-size:12px;line-height:2}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:30px}
+.btn{min-width:155px;padding:13px 22px;background:transparent;border:1px solid #777;color:#eee;font-size:12px;letter-spacing:.14em;cursor:pointer;transition:.2s}
+.btn:hover:not(:disabled){background:#eee;color:#080808}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.btn.subtle{border-color:#444;color:#888}
+.kicker{font:10px Arial,sans-serif;letter-spacing:.2em;color:#777;margin-bottom:15px}
+.meta{display:flex;justify-content:space-between;color:#777;font:11px Arial,sans-serif;letter-spacing:.12em;margin-bottom:14px}
+.progress{height:2px;background:#242424;margin-bottom:32px}
+.progress span{display:block;height:100%;background:#aaa;width:0;transition:width .35s}
+.qno{font:11px Arial,sans-serif;color:#777;letter-spacing:.18em;margin-bottom:17px}
+.question{font-size:clamp(18px,3.5vw,23px);line-height:1.85;margin:0 0 24px;color:#e4e4e4}
+.options{display:grid;gap:10px}
+.option{width:100%;display:flex;align-items:flex-start;gap:14px;text-align:left;padding:15px 16px;border:1px solid #303030;background:#090909;color:#ccc;font-size:14px;line-height:1.75;cursor:pointer;transition:.18s}
+.option:hover{border-color:#777;background:#111}
+.option.selected{border-color:#ddd;background:#171717;color:#fff}
+.letter{font:12px Arial,sans-serif;color:#888;min-width:18px;padding-top:3px}
+.note{border-left:1px solid #777;padding:5px 0 5px 14px;margin-top:22px;color:#999;font-size:12px;line-height:1.95;white-space:pre-line}
+.stage-copy{white-space:pre-line}
+.chat{margin:18px 0 22px;padding:17px 16px;background:#161016;border:1px solid #362a34;color:#ddd}
+.chat .bubble{padding:13px 15px;background:#6f3e59;border-radius:14px 14px 14px 3px;margin:8px 0;font-size:13px;line-height:1.7;max-width:88%;color:#f2e8ed}
+.chat .time{text-align:right;color:#9c8391;font:10px Arial,sans-serif}
+.chat.dark{background:#141414;border-color:#333}
+.chat.dark .bubble{background:#292929;color:#ccc}
+.scoreline{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #292929;color:#aaa;font-size:13px}
+.scoreline strong{font-weight:400;color:#eee}
+.red{color:var(--red2)!important}
+.redbox{border:1px solid #702027;color:#d44a51;padding:15px 17px;margin:20px 0;line-height:1.95;font-size:12px}
+.emergency{border:1px solid #9f1c25;padding:20px 16px;text-align:center;color:#c62c36;margin:18px 0}
+.emergency .arc{font:bold 15px Arial,sans-serif;letter-spacing:.25em;color:#c62c36}
+.emergency .cn{font-size:clamp(28px,6vw,46px);font-weight:800;letter-spacing:.16em;color:#c62c36;margin:12px 0}
+.emergency .en{font:12px Arial,sans-serif;letter-spacing:.35em;color:#a72a32}
+.signature{margin-top:40px;padding-top:18px;border-top:1px solid #333;text-align:center;color:#aaa}
+.signature .cn{font-size:14px;letter-spacing:.18em}
+.signature .en{font-family:"Baskerville","Times New Roman",serif;font-style:italic;font-size:19px;margin-top:7px;color:#ddd}
+.d-repeat{display:grid;gap:8px;margin-top:10px}
+.d-repeat span{display:block;color:#e34a52;font-weight:800;font-style:italic;letter-spacing:.06em}
+.d-repeat span:nth-child(2){opacity:.85;transform:translateX(5px)}
+.d-repeat span:nth-child(3){opacity:.7;transform:translateX(-3px)}
+.d-repeat span:nth-child(4){opacity:.95;transform:translateX(8px)}
+.distort{animation:distort .22s steps(2,end) 3}
+@keyframes distort{0%{transform:translateX(0);filter:none}30%{transform:translateX(3px);filter:contrast(1.7)}60%{transform:translateX(-3px);filter:brightness(1.5)}100%{transform:translateX(0);filter:none}}
+.blink{animation:blink 1.25s steps(2,start) infinite}
+@keyframes blink{to{opacity:.35}}
+.footer{text-align:center;color:#555;font:10px Arial,sans-serif;letter-spacing:.13em;margin-top:22px}
+@media(max-width:520px){body{padding:16px 10px}.shell{min-height:calc(100vh - 32px)}.panel{padding:22px 17px}.brand{margin-bottom:32px}.option{padding:13px 12px}}
+
+.instruction-label{color:#c58a55;font-weight:700;letter-spacing:.04em}
+.warning-label{color:#d34b52;font-weight:800}
+.note{border-left-color:#9a6846}
+.stage-copy .warning-label{display:inline-block;margin-top:3px}
+.stage-copy .instruction-label{display:inline-block;margin-top:3px}
+.d-reveal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.97);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:22px;overflow:hidden}
+.d-reveal.hidden{display:none!important}
+.d-words{width:min(700px,100%);display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,3vw,24px);text-align:center}
+.d-words span{font-size:clamp(28px,7vw,64px);line-height:1.2;color:#d52e39;font-weight:900;font-style:italic;letter-spacing:.08em;text-shadow:0 0 22px #6e1018;animation:dappear .35s both}
+.d-words span:nth-child(2){animation-delay:.16s}
+.d-words span:nth-child(3){animation-delay:.32s}
+.d-words span:nth-child(4){animation-delay:.48s}
+.d-words span:nth-child(5){animation-delay:.64s}
+@keyframes dappear{from{opacity:0;transform:scale(1.45);filter:blur(8px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
+.d-status{margin-top:clamp(28px,7vh,64px);text-align:center;line-height:2.2;color:#d9d9d9;font-size:clamp(14px,2.6vw,19px);letter-spacing:.08em}
+.d-status strong{display:block;color:#df3b45;font-size:clamp(17px,3vw,23px);font-weight:800}
+.d-status em{display:block;color:#aaa;font-style:italic}
+.d-confirm{margin-top:28px;min-width:180px}
+.archive-stamp{width:min(330px,90%);margin:34px auto 28px;padding:20px 16px;border:3px double #a52b34;color:#d33b45;text-align:center;transform:rotate(-3deg);box-shadow:0 0 0 5px #391015 inset,0 0 25px #5b0e15}
+.archive-stamp .stamp-top{font:10px Arial,sans-serif;letter-spacing:.24em}
+.archive-stamp .stamp-main{font-size:clamp(24px,5vw,34px);font-weight:900;letter-spacing:.18em;margin:9px 0}
+.archive-stamp .stamp-bottom{font:10px Arial,sans-serif;letter-spacing:.18em}
+.archive-line{font-size:clamp(19px,3.8vw,25px);line-height:1.8;text-align:center;color:#d94b52;font-weight:700;font-style:italic;margin:26px 0}
+.archive-paper{border-top:1px solid #393939;border-bottom:1px solid #393939;padding:22px 8px;margin-top:24px}
+
+
+.final-command{font-size:clamp(16px,3vw,21px);font-weight:900;color:#ef6a70;line-height:1.65;margin:10px 0;letter-spacing:.035em}
+.final-stop{font-size:clamp(19px,3.8vw,27px);font-weight:900;color:#ff7279;line-height:1.75;margin:28px 0 24px;text-shadow:0 0 14px #65131a}
+.final-uncertain{font-size:clamp(16px,3vw,21px);font-style:italic;color:#e6b2b5;line-height:1.8;margin-top:18px}
+
+
+/* Revision: clean official notices and controlled anomaly effects */
+.instruction-label{color:#f0f0f0;font-weight:400;letter-spacing:.02em}
+.note{border-left-color:#ddd;color:#eee}
+.stage-copy{color:#ddd}
+.stage-copy .diamond-item{display:inline-block;color:#f2f2f2;font-weight:700;text-decoration:underline;text-underline-offset:3px;line-height:1.9}
+.stage-copy .instruction-label{color:#fff;font-weight:400}
+.text-link{background:none;border:0;color:#ddd;text-decoration:underline;cursor:pointer;font:12px inherit;padding:4px 0;letter-spacing:.04em}
+.scoreline strong{transition:color .25s}
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px}
+.overlay.hidden{display:none!important}
+.modal-card{width:min(540px,100%);max-height:82vh;overflow:auto;background:#0b0b0b;border:1px solid #777;padding:26px;box-shadow:0 20px 80px #000}
+.modal-card h2{text-align:center}
+.exit-layer{position:absolute;left:50%;top:50%;width:min(430px,calc(100vw - 30px));max-width:min(430px,calc(100vw - 30px));transform:translate(-50%,-50%);box-shadow:0 20px 80px #000;transition:transform .22s,border-color .22s}
+.exit-layer .exit-yes{border-color:#777;color:#eee}
+.exit-layer.locked-layer{border-color:#a92731;box-shadow:0 0 0 1px #54131a,0 20px 80px #000}
+.exit-layer .exit-yes.locked{opacity:1!important;border:1px solid #a92731;background:#21090c;color:#d34b55;text-decoration:line-through}
+.rating-row{padding:14px 0;border-bottom:1px solid #333;display:grid;gap:8px;font-size:12px;line-height:1.8;color:#ccc}
+.rating-row strong{font-size:13px}
+.rating-row em{font-style:normal}
+.locked{opacity:.35!important;cursor:not-allowed!important}
+.option.shake{border:1px solid #d8323e!important;box-shadow:0 0 0 1px rgba(216,50,62,.35),0 0 18px rgba(216,30,45,.2);animation:shake .12s linear 5}
+.option.locked{opacity:1!important;background:rgba(75,5,12,.32)!important;color:#ef777e!important;border-color:#b51f2a!important;cursor:not-allowed!important}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,1px)}40%{transform:translate(5px,-1px)}60%{transform:translate(-4px,1px)}80%{transform:translate(4px,0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.signal-toast{position:fixed;z-index:80;left:50%;top:34%;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 40px));padding:13px 17px;border:1px solid #eee;background:rgba(8,8,8,.96);color:#fff;text-align:center;font-size:12px;line-height:1.8;box-shadow:0 8px 35px #000}
+.signal-toast span{font:10px Arial,sans-serif;letter-spacing:.06em}
+.signal-toast.hidden{display:none!important}
+.d-reveal{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:9999;background:#090001;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px;overflow:hidden;gap:16px}
+.d-words{position:absolute;inset:0;width:100%;height:100%;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(4vh,1fr);align-content:stretch;justify-items:stretch;gap:0;overflow:hidden;padding:0;z-index:1;background:radial-gradient(ellipse at center,rgba(70,0,8,.3),rgba(0,0,0,.12))}
+.d-words span{display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:clamp(10px,1.35vw,17px);line-height:1;color:#ff2938;font-weight:900;letter-spacing:0;opacity:.97;text-shadow:0 0 7px rgba(255,0,28,.8);overflow:visible}
+.d-reveal .loading-frame,.d-reveal .status-frame,.d-reveal .d-confirm{z-index:4}
+.status-frame{width:min(470px,92vw);min-height:150px;padding:24px 22px;background:rgba(5,5,5,.98);text-align:center;border:1px solid currentColor;font-size:18px;letter-spacing:.08em;font-weight:800;box-shadow:0 0 0 5px rgba(0,0,0,.85),0 15px 65px #000}
+.status-frame .status-en{font:10px Arial,sans-serif;letter-spacing:.2em;opacity:.65;margin-bottom:18px}
+.status-frame .status-main{font-size:clamp(17px,3vw,22px);line-height:1.7}
+.status-frame .status-detail{font-size:12px;font-weight:400;line-height:1.9;margin-top:12px;color:#c9c9c9}
+.green-status{color:#56d486;border-color:#43b96b}.red-status{color:#f05a63;border-color:#d8323e}
+.loading-frame{position:relative;z-index:2;width:min(360px,90vw);padding:14px;border:1px solid #eee;background:#050505;color:#fff;text-align:center;font:12px Arial,sans-serif;letter-spacing:.08em}
+.loadbar{height:4px;border:1px solid #eee;margin-top:13px;padding:1px}
+.loadbar span{display:block;height:100%;width:0;background:#fff;animation:load 1.35s linear forwards}
+@keyframes load{to{width:100%}}
+.status-frame{position:relative;z-index:2;min-width:min(340px,88vw);padding:17px 20px;background:#050505;text-align:center;border:1px solid currentColor;font-size:16px;letter-spacing:.08em;font-weight:700}
+.green-status{color:#43b96b}.red-status{color:#df4249}
+.d-confirm{position:relative;z-index:3;margin-top:8px}
+.arc-popup-card{text-align:center;border-color:#a22b32}.arc-popup-title{font-size:28px;color:#d94b52;letter-spacing:.2em;margin-bottom:12px}
+.arc-popup-card h2{color:#e6e6e6}.popup-alert{color:#e34a52;font-size:11px;letter-spacing:.12em;border:1px solid #8d252d;padding:10px;margin:15px 0}.popup-signal{font:9px monospace;color:#b64b52;letter-spacing:.08em;margin:15px 0 22px}
+.restart-line{margin-top:35px}.restart-lock{font-weight:700;letter-spacing:.15em;color:#aaa;margin-top:25px}
+.signal-noise{font-family:monospace;color:#aaa;letter-spacing:.12em}
+.archive-paper p{margin:8px 0;line-height:1.9}
+.archive-paper p b{color:#eee}
+.archive-stamp{transform:none;border:1px solid #43b96b;box-shadow:none;color:#43b96b}
+.archive-stamp .stamp-main{color:#43b96b}
+.archive-line{color:#43b96b;font-style:normal}
+.typed-line.target-waiting{color:#f18ac4;font-weight:800;text-shadow:0 0 12px rgba(241,138,196,.28)}
+.last-info-flash{display:inline-block;color:#fff;animation:lastInfoCycle 2.1s steps(1,end) infinite;text-shadow:0 0 9px currentColor}
+@keyframes lastInfoCycle{0%,12%{color:#fff;opacity:1}13%,28%{color:#f0444d;opacity:1}29%,44%{color:#48d982;opacity:1}45%,58%{color:#fff;opacity:1}59%,100%{color:#fff;opacity:.35}}
+.why-cloud{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.why-cloud span{position:absolute;color:#c72b35;font-size:clamp(12px,2vw,23px);font-weight:800;letter-spacing:.12em;white-space:nowrap;text-shadow:0 0 12px rgba(190,20,35,.5);opacity:.8}
+.archive-whisper{margin:34px 0 0;text-align:right;color:#ff168f;font-size:12px;font-style:italic;font-weight:700;letter-spacing:.12em;text-shadow:0 0 12px rgba(255,22,143,.35)}
+.archive-whisper{margin:34px 0 0;text-align:right;color:#e85b9e;font-size:11px;font-style:italic;letter-spacing:.1em}
+.restart-signature{margin:42px 0 0;padding-top:18px;border-top:1px solid #333;text-align:center;color:#aaa}
+.restart-signature .cn{font-size:14px;letter-spacing:.18em}
+.restart-signature .en{font-family:"Baskerville","Times New Roman",serif;font-style:italic;font-size:19px;margin-top:7px;color:#ddd}
+.restart-lock{font-weight:900;letter-spacing:.15em;color:#e0444d!important;margin-top:25px;text-shadow:0 0 12px rgba(224,68,77,.28)}
+@media(max-width:520px){.modal-card{padding:20px 16px}.d-words{grid-template-columns:repeat(auto-fill,minmax(66px,1fr))}}
+
+
+.section-divider{height:1px;background:linear-gradient(90deg,transparent,#777 12%,#444 88%,transparent);margin:18px 0 22px}
+.stage-copy{line-height:2.05}
+.stage-copy .diamond-item{color:#43b96b!important}
+.stage-copy .identity-pending{font-style:italic;text-decoration:underline;text-underline-offset:4px;color:#ddd}
+.note .instruction-label{color:#c6b4df}.note .warning-label{color:#d98b91}.note .identity-pending{color:#a8c8b5}.note.note-tone-1 .instruction-label{color:#a8c8b5}.note.note-tone-2 .instruction-label{color:#d9b77a}.note.note-tone-3 .instruction-label{color:#d98b91}.note.note-tone-0 .instruction-label{color:#c6b4df}
+.archive-section{margin-top:26px;padding-top:17px;border-top:1px solid #393939}
+.archive-section h3{font-size:14px;letter-spacing:.12em;margin:0 0 15px}
+.new-record h3{color:#d7b66e}.supplement h3{color:#8dbbd0}.field-update h3{color:#c68bd0}
+.archive-loading{padding:14px;border:1px solid #eee;color:#eee;font:10px Arial,sans-serif;letter-spacing:.12em;text-align:center;margin:12px 0 18px}
+.typed-lines{font-size:13px;line-height:2.1;color:#d5d5d5;white-space:normal}
+.typed-lines .typed-line{display:block;min-height:1.8em;animation:typeIn .28s steps(24,end) both;overflow:hidden}
+@keyframes typeIn{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.archive-stamp.hidden,.archive-line.hidden{display:none!important}
+
+</style>
+</head>
+<body>
+<main class="shell" id="app">
+<div class="top"><span>𝓐.𝓡.𝓒. / PUBLIC SURVEY</span><span>DOCUMENT EC-015</span></div>
+
+<section class="panel" id="welcome">
+ <div class="brand"><div class="brandmark">𝓐.𝓡.𝓒</div><div class="brandline"></div><div class="brandname">𝓐𝓷𝓸𝓶𝓪𝓵𝓸𝓾𝓼 𝓡𝓮𝓼𝓮𝓪𝓻𝓬𝓱 &amp; 𝓒𝓸𝓷𝓽𝓪𝓲𝓷𝓶𝓮𝓷𝓽</div></div>
+ <h1>《异常接触倾向测试》</h1>
+ <p>为了解公众在日常生活中对异常现象的感知程度、接触倾向及应对方式，𝓐.𝓡.𝓒.开展本次异常接触倾向测试。</p>
+ <p>本测试主要围绕日常行为习惯、环境感知、信息辨识、记忆与认知，以及个体在非正常接触情境下的行为倾向展开，旨在收集相关数据，为异常接触风险评估、异常现象研究及后续风险防范工作提供参考依据。</p>
+ <div class="notice">本问卷共设15道题目，分为五个阶段。请根据自身实际情况，选择最符合个人情况的一项。每道题目仅可选择一个答案，请勿遗漏或重复作答。<br><br>
+ <b style="font-weight:400;color:#ddd">计分说明</b><br>A选项：0分　　B选项：1分　　C选项：2分　　D选项：5分<br>
+ 请将每道题目所选选项后标注的分值相加，得出最终总分。本测试满分为75分。<br><br>
+ 本测试仅用于倾向评估，不具备诊断、治疗或干预功能。</div>
+ <p class="small">请独立完成本次测试。调查期间，请勿与其他人讨论题目。</p>
+ <p class="small">预计填写时间：8—12分钟</p>
+ <div class="actions"><button class="btn" id="start">开始测试</button></div>
+</section>
+
+<section class="panel hidden" id="stage">
+ <div class="kicker" id="stageKicker">STAGE 01</div><h2 id="stageTitle"></h2><div class="section-divider"></div>
+ <p class="stage-copy" id="stageDesc"></p>
+ <div class="actions"><button class="btn" id="stageGo">开始答题</button></div>
+</section>
+
+<section class="panel hidden" id="quiz">
+ <div class="meta"><span id="stageLabel"></span><span id="progressLabel"></span></div>
+ <div class="progress"><span id="progressBar"></span></div>
+ <div class="qno" id="qno"></div><p class="question" id="qtext"></p>
+ <div id="visual"></div><div class="options" id="options"></div>
+ <div class="note hidden" id="qnote"></div>
+ <div class="actions"><button class="btn" id="next" disabled>确认选择</button></div>
+</section>
+
+<section class="panel hidden" id="stageDone">
+ <div class="kicker" id="doneKicker">STAGE COMPLETE</div><h2 id="doneTitle">阶段说明</h2><div class="section-divider"></div>
+ <div class="stage-copy" id="doneText"></div>
+ <div class="actions"><button class="btn" id="doneGo">继续下一阶段</button></div>
+</section>
+
+<section class="panel hidden" id="result">
+ <div class="kicker">ASSESSMENT RESULT</div><h2>测试结果</h2>
+ <p>请根据所选答案计算总分。</p><p>本测试满分为75分。</p>
+ <div class="scoreline"><span>受访者得分</span><strong id="score"></strong></div>
+ <div class="scoreline"><span>倾向等级</span><strong id="level"></strong></div>
+ <div class="scoreline"><span>评估结果</span><strong id="status"></strong></div>
+ <p id="resultText"></p><button class="text-link" id="openRating">查看本次评级说明</button>
+ <p class="small">本次评估结果仅反映受访者的异常接触倾向，不代表当前存在异常个体接近、追踪或定位受访者的情况。</p>
+ <div class="rule"></div><p><b>最终评估说明</b></p>
+ <p>本次测试已完成。</p><p>经综合评估，受访者的异常接触倾向已记录。请勿擅自修改已提交的答案。</p>
+ <p class="small">以下内容不计入本次测试分数。</p>
+ <div class="actions"><button class="btn" id="continueAnomaly">继续</button><button class="btn subtle" id="endTest">结束</button></div>
+</section>
+
+<section class="panel hidden" id="anomaly">
+ <div class="kicker"><span class="red">UNREGISTERED CONTENT /</span> <span class="signal-noise">▒░╳ 0x7F / ███ / ∿∿∅ / 0110 1█0</span></div>
+ <h2>附加题目</h2><p class="small">以下内容不计入本次测试分数。</p>
+ <div class="meta"><span class="red">UNAUTHORIZED ITEM</span><span id="aProgress"></span></div>
+ <div class="progress"><span id="aBar"></span></div>
+ <div class="qno" id="aNo"></div><p class="question" id="aText"></p>
+ <div class="options" id="aOptions"></div><div class="note hidden" id="aNote"></div>
+ <div class="actions"><button class="btn" id="aNext" disabled>确认</button></div>
+</section>
+
+<section class="panel hidden" id="finalNotice">
+ <div class="kicker red">FINAL CONFIRMATION / UNAUTHORIZED CONTENT</div>
+ <h2>最终确认</h2>
+ <p>原始测试共计15道题目。</p>
+ <p class="red"><b>以上第16—19题不属于本次测试内容，不计入任何评估结果。</b></p>
+ <div class="redbox">
+  <div class="final-command">请勿作答。</div>
+  <div class="final-command">请勿尝试辨认题目中所指的对象。</div>
+  <div class="final-command">请勿继续阅读。</div>
+  <div class="final-command">请勿重新核对您的答案。</div>
+  <div class="final-command">请勿尝试确认异常个体的具体身份。</div>
+  <div class="final-stop"><b><i>◆ 如您已经完成第19题，请停止一切信息补充行为。</i></b></div>
+  <div class="final-uncertain"><i>目前无法确认该个体是否已经获得全部所需信息。</i></div>
+ </div>
+</section>
+
+<section class="panel hidden" id="archive">
+ <div class="kicker red">𝓐.𝓡.𝓒. / ARCHIVE ADDENDUM</div>
+ <h2>档案追加记录</h2>
+ <div class="archive-paper">
+  <p>原始问卷最后一道题为第15题。</p>
+  <p>在紧急介入人员接触文件时，末页出现新文字。</p>
+  <p>新增内容不属于原始问卷，无法确认其具体生成时间。</p>
+  <p>经核查，文件未发现外部修改痕迹。</p>
+  <div class="archive-section new-record"><h3>◆ 新增记录</h3><div class="archive-loading" id="recordLoading"><span>RECORD SYNCHRONIZATION</span><div class="loadbar"><span></span></div></div><div id="recordContent" class="typed-lines"></div></div>
+  <div class="archive-section supplement hidden" id="supplementSection"><h3>◇ 补充记录</h3><div id="supplementContent" class="typed-lines"></div></div>
+  <div class="archive-section field-update hidden" id="fieldSection"><h3>▣ 现场状态更新</h3><div id="fieldContent" class="typed-lines"></div></div>
+  <div class="archive-stamp hidden" id="archiveStamp"><div class="stamp-top">INFORMATION VERIFICATION</div><div class="stamp-main">已确认 ^^</div><div class="stamp-bottom">𝓐.𝓡.𝓒. / RECORD STATUS</div></div>
+  <div class="archive-line hidden" id="archiveLast">最后一项信息已确认。</div>
+  <div class="archive-whisper hidden" id="archiveWhisper">开门吧开门吧开门吧开门吧开门吧</div>
+ </div>
+ <div class="signature"><div class="cn">吃一口香香饭</div><div class="en">𝓢𝓪𝓿𝓸𝓻𝔂 𝓑𝓲𝓽𝓮</div></div>
+ <div class="actions"><button class="btn" id="archiveRestart">重新开始</button></div>
+</section>
+
+<div class="d-reveal hidden" id="dReveal" aria-live="assertive">
+ <div class="d-words" id="dWords"></div>
+ <div class="loading-frame hidden" id="identityLoad"><span>Identity Verification</span><div class="loadbar"><span></span></div></div>
+ <div class="status-frame green-status hidden" id="dIdentity"><div class="status-en">IDENTITY VERIFICATION / COMPLETE</div><div class="status-main">身份信息已完成核对</div><div class="status-detail">接触对象身份已核验。<br>当前记录完整，无需重复提交。</div></div>
+ <div class="loading-frame hidden" id="finalLoad"><span>Final Information Check</span><div class="loadbar"><span></span></div></div>
+ <div class="status-frame red-status hidden" id="dFinal"><div class="status-en">FINAL INFORMATION CHECK / CONFIRMED</div><div class="status-main">剩余信息已确认</div><div class="status-detail">所需信息已全部收集。<br>本次核验不再接受补充或更正。</div></div>
+ <button class="btn d-confirm hidden" id="dConfirm">确认</button>
+</div>
+<div class="signal-toast hidden" id="signalToast"></div>
+
+<section class="panel hidden" id="arc">
+ <div class="kicker red">𝓐.𝓡.𝓒. / EMERGENCY INTERVENTION</div>
+ <div class="emergency"><div class="arc">𝓐 . 𝓡 . 𝓒</div><div class="en">𝓐𝓷𝓸𝓶𝓪𝓵𝓸𝓾𝓼 𝓡𝓮𝓼𝓮𝓪𝓻𝓬𝓱 &amp; 𝓒𝓸𝓷𝓽𝓪𝓲𝓷𝓶𝓮𝓷𝓽</div><div class="cn">紧急介入通知</div><div class="en">EMERGENCY NOTICE</div></div>
+ <div class="notice">档案编号：ARC-0179<br>关联文件：EC-015《异常接触倾向测试》<br>事件等级：紧急<br>处理状态：介入中</div>
+ <p>经核查，现存版本的《异常接触倾向测试》仅包含15道正式题目，满分75分。</p>
+ <p>测试结束后出现的第16至19题均不属于原始问卷内容。相关文字未经授权生成，已确认存在异常信息追踪及个体定位风险。</p>
+ <p class="red"><b>请立即停止阅读及填写。</b></p>
+ <div class="redbox">处理要求：<br>1. 不得回答第16至19题。<br>2. 不得向任何对象提供姓名、声音及当前位置。<br>3. 不得主动确认门外人员身份。<br>4. 如发现相同内容，请勿复制或转发。</div>
+ <p>该异常并非通过问卷获取受访者的个人资料。目前已确认，异常个体正在利用受访者的回答逐步完成身份辨认。第19题出现后，相关个体可能已获得接近受访者所需的信息。</p>
+ <p class="red">请勿回应任何能够识别受访者身份的呼唤</p>
+ <div class="rule"></div>
+ <p class="small">档案追加记录已独立归档。</p>
+ <div class="actions"><button class="btn" id="toArchive">查看档案追加记录</button><button class="btn subtle" id="restart">重新开始</button></div>
+</section>
+
+<div class="overlay hidden" id="ratingModal" role="dialog" aria-modal="true">
+ <div class="modal-card"><h2>本次评级说明</h2><div id="ratingDetails"></div><button class="btn" id="closeRating">返回</button></div>
+</div>
+<div class="overlay hidden" id="exitModal" role="dialog" aria-modal="true">
+ <div class="modal-card"><h2>你确定吗？</h2><div class="actions"><button class="btn" id="exitYes">是</button><button class="btn subtle" id="exitNo">否</button></div></div>
+</div>
+<div class="overlay hidden" id="arcPopup" role="dialog" aria-modal="true">
+ <div class="modal-card arc-popup-card"><div class="arc-popup-title">𝓐.𝓡.𝓒.</div><div class="popup-alert">⚠ 紧急系统介入 / PRIORITY OVERRIDE</div><h2>紧急介入通知</h2><p class="small">检测到非授权信息持续写入。请立即停止当前操作。</p><div class="popup-signal">EC-015 // INTEGRITY BREACH // RESPONSE REQUIRED</div><button class="btn" id="arcPopupConfirm">确认</button></div>
+</div>
+<section class="panel hidden" id="restartPage">
+ <div class="kicker">RECORD ACCESS</div><h2>操作未完成</h2>
+ <p class="restart-line">未能完成本次操作。</p>
+ <p>已存档，未检测到读取权限。</p>
+ <p class="restart-lock">档案已锁定。</p>
+ <div class="restart-signature"><div class="cn">吃一口香香饭</div><div class="en">𝓢𝓪𝓿𝓸𝓻𝔂 𝓑𝓲𝓽𝓮</div></div>
+</section>
+<div class="footer">𝓐.𝓡.𝓒. · 𝓐𝓷𝓸𝓶𝓪𝓵𝓸𝓾𝓼 𝓡𝓮𝓼𝓮𝓪𝓻𝓬𝓱 &amp; 𝓒𝓸𝓷𝓽𝓪𝓲𝓷𝓶𝓮𝓷𝓽</div>
+</main>
+<script>
+const stages=[
+{title:"第一阶段：日常行为调查",desc:"本阶段主要调查受访者在日常生活中的行为习惯，以及面对非预期事件时的初始反应。\n\n相关题目涉及个人生活、居住环境及日常信息处理方式。\n\n请根据平时的实际行为作答，无需考虑其他因素。",notice:"第一阶段调查已完成。\n\n本阶段主要用于了解受访者面对日常突发情况时的处理方式。初步结果显示，受访者的行为选择与个人生活习惯、环境安全意识及风险判断能力存在一定关联。\n\n请注意，日常生活中的偶然事件不应被过度解读。对于无法确认来源的信息，建议优先通过常规途径进行核实。\n\nA、B、C、D分别对应0分、1分、2分及5分。每题仅可选择一项。\n\n请继续完成下一阶段。"},
+{title:"第二阶段：异常感知调查",desc:"本阶段主要评估受访者对异常声音、陌生个体及非正常接触行为的感知与应对倾向。\n\n相关题目涉及日常环境中较难解释的现象，请根据自身经历及第一反应进行选择。",notice:"本阶段调查已完成。\n\n根据相关研究，重复出现的陌生个体、无法确认来源的声音，以及非预期的信息交流，均可能对个体的环境判断产生影响。\n\n请注意以下事项：\n◆ <u><b>不建议主动回应来源不明的声音。</b></u>\n◆ <u><b>不建议向陌生号码提供个人信息。</b></u>\n\n如发现某个陌生个体频繁出现在生活环境中，请保持适当距离。\n\n另外，若受访者发现相关现象并非首次发生，请以实际经历为准。\n\n请勿因缺乏记忆而否认既往接触。\n\n本阶段沿用第一阶段的评分标准。\n\n请根据实际情况完成作答。即使未发生过上述经历，也应正常完成全部题目。"},
+{title:"第三阶段：记忆与认知调查",desc:"本阶段主要调查受访者的记忆准确性、经历辨识能力及个人认知稳定性。\n\n部分题目涉及既往经历及个人记忆，请根据当前认知情况作答。\n\n如无法确认，请选择最接近的一项。",notice:"本阶段调查结果已生成。\n\n部分回答涉及受访者无法确认的既往经历。经综合评估，记忆缺失与相关经历是否实际发生之间不存在必然联系。\n\n为避免认知偏差影响后续结果，请注意：\n◆ <u><b>不建议刻意寻找已经遗忘的个人经历。</b></u>\n◆ <u><b>不建议根据他人的描述修改自身记忆。</b></u>\n\n关于第11题：本题所指的经历，可能不在受访者当前保留的记忆范围内。\n\n本阶段沿用原有评分标准，请根据当前认知情况完成作答。\n如无法确认相关经历，请选择最接近实际情况的一项。\n\n请继续完成下一阶段。"},
+{title:"第四阶段：接触关系确认",desc:"本阶段主要评估受访者对异常接触对象的身份辨识能力，以及双方关系的认知情况。\n\n请根据个人判断选择答案。对于无法确认的关系，不建议擅自作出结论。",notice:"本阶段调查已完成。\n\n根据受访者此前的回答，部分接触对象已经具备持续出现及重复接触的特征。\n\n请注意：\n◆ <u><b>本阶段主要用于核实受访者与异常接触对象之间的关联情况。</b></u>\n◆ <u><b>接触对象的身份不以外貌、社会身份或受访者的主观认知作为唯一判断依据。</b></u>\n\n如无法确认双方关系，请根据实际情况选择最接近的一项，无需主动补充接触对象的个人信息。\n\n本阶段沿用原有评分标准。选项分值仅用于统计接触倾向，不代表接触关系是否成立。\n受访者未能确认的接触记录，不视为无效记录。\n\n接触对象身份：待确认。\n\n请完成最后一项测试。"},
+{title:"第五阶段：最终确认",desc:"本阶段为本次调查的最终评估环节，用于确认受访者对异常接触行为的接受程度及后续接触意愿。\n\n请独立完成最后一项调查。",notice:""}
+];
+const Q=[
+["独自在家时，你听见有人敲门。",["查看猫眼","询问来访者","假装不在家","打开门"]],
+["半夜醒来，你发现卧室门开着。",["起身关门","检查家中","继续睡觉","不予理会"]],
+["你发现手机相册里多了一张陌生照片。",["立即删除","查看来源","仔细检查","保存下来"]],
+["有人在你身后叫你的名字，回头后却没有看见任何人。",["立即离开","查看周围","认为听错了","回答「我在」"]],
+["你发现家中多了一双不属于自己的拖鞋。",["立即扔掉","询问家人","暂时收起","放在床边"]],
+["你收到陌生号码发来的消息：",["删除拉黑","询问身份","不予回复","回复「你呢？」"],"chat"],
+["你连续几天看见同一个陌生人。",["认为是巧合","尽量避开","观察对方","主动打招呼"]],
+["你发现一段自己完全没有印象的聊天记录。",["删除记录","查看对方身份","尝试回忆","继续交谈"],"chat2"],
+["你第一次来到某个地方，却感到十分熟悉。",["认为是错觉","仔细观察","尝试回忆","寻找熟悉的位置"],"填写说明：如对相关地点存在既往记忆，请以实际经历为准。"],
+["有人告诉你，他已经认识你很久了。",["认为认错人","询问认识时间","保持距离","问他为何现在才来"],"补充说明：本题所指的「认识」，不以受访者是否保留相关记忆作为判断依据。"],
+["你是否记得自己曾与某人共同经历过一段旅行？",["完全不记得","有些印象","无法确认","记得很清楚"],"特别提醒：请勿尝试通过询问他人来补全缺失的记忆。"],
+["有人能够准确说出你的生活习惯和个人喜好。",["认为被调查过","询问信息来源","怀疑曾经见过","认为对方一直认识我"],"填写说明：相关信息无需由受访者再次提供。"],
+["你认为某个人始终出现在自己生活中的原因是什么？",["只是巧合","对方刻意接近","双方存在联系","对方从未离开"],"补充说明：请勿将长期接触误判为偶然事件。"],
+["你认为自己与接触对象是什么关系？",["陌生人","熟人","无法确认","曾经见过"],"本题无需填写接触对象姓名。"],
+["如果你发现某个陌生人正在寻找你，你会如何处理？",["立即报警","尽量避开","确认对方身份","等待对方出现"]]
+];
+const AQ=[
+["独自在家时，你听见有人敲门。",["查看猫眼","询问来访者","假装不在家","不要开门"],"补充说明：本题与第01题内容重复。\n请注意，来访者尚未确认身份。"],
+["你是否能够确认目前只有自己一个人在场？",["能够确认","无法确认","不愿确认","他还没有进来"],"填写说明：请勿将尚未进入室内的个体视为不存在。"],
+["有人告诉你，他已经找了你很久。",["询问对方身份","询问寻找原因","立即离开","询问他在哪里"],"特别提醒：请勿主动提供当前位置。\n\n该对象正在尝试确认最后一项信息。"],
+["如果对方已经知道你的名字，你认为他还需要什么？",["面貌","声音","所在位置","不需要了"],"填写说明：身份信息已完成核对。\n剩余信息正在确认。"]
+];
+let idx=0,score=0,choice=null,ai=0,waitingForD=false,exitDepth=0,yesCount=0,modalStack=[];
+const $=id=>document.getElementById(id);
+function show(id){["welcome","stage","quiz","stageDone","result","anomaly","finalNotice","archive","arc","restartPage"].forEach(x=>$(x).classList.toggle("hidden",x!==id));$("dReveal").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"});}
+function stageOf(i){return i<3?0:i<7?1:i<11?2:i<14?3:4;}
+function escapeHtml(v){return v.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function formatNotice(v){
+ return v.split("\n").map(line=>{
+  let safe=escapeHtml(line);
+  safe=safe.replace(/^(请注意以下事项：|请注意：|请注意，|填写说明：|补充说明：|特别提醒：|关于第11题：)/,m=>`<span class="instruction-label">${m}</span>`);
+  if(line.startsWith("◆ ")){const item=line.slice(2).replace(/<\/?(?:u|b)>/g,"");safe=`<span class="diamond-item">◆ <u><b>${escapeHtml(item)}</b></u></span>`;}
+  if(line.startsWith("接触对象身份：待确认")) safe=`<span class="identity-pending"><u><i>${safe}</i></u></span>`;
+  if(line.startsWith("该对象正在尝试确认最后一项信息")) safe=`<span class="last-info-flash">${safe}</span>`;
+  return safe||"&nbsp;";
+ }).join("<br>");
+}
+function beginStage(i){let st=stages[i];$("stageKicker").textContent="STAGE 0"+(i+1);$("stageTitle").textContent=st.title;$("stageDesc").textContent=st.desc;$("stageGo").textContent=i===0?"开始答题":"进入本阶段";show("stage");}
+function completeStage(i){
+ $("doneKicker").textContent="STAGE 0"+(i+1)+" / INVESTIGATION COMPLETE";
+ $("doneTitle").textContent="阶段说明";
+ $("doneText").innerHTML=formatNotice(stages[i].notice);
+ $("doneGo").textContent=i===3?"进入第五阶段":"继续下一阶段";
+ $("doneGo").dataset.next=String(i+1);
+ show("stageDone");
+}
+function renderOptions(target,arr,callback){$(target).innerHTML="";arr.forEach((v,i)=>{let b=document.createElement("button");b.className="option";let l=document.createElement("span");l.className="letter";l.textContent="ABCD"[i]+".";let t=document.createElement("span");t.textContent=v;b.append(l,t);b.onclick=()=>{document.querySelectorAll("#"+target+" .option").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");callback(i);};$(target).appendChild(b);});}
+function renderQ(){
+ choice=null;let q=Q[idx],si=stageOf(idx);
+ $("stageLabel").textContent="STAGE 0"+(si+1);$("progressLabel").textContent=String(idx+1).padStart(2,"0")+" / 15";$("progressBar").style.width=((idx+1)/15*100)+"%";
+ $("qno").textContent="QUESTION "+String(idx+1).padStart(2,"0");$("qtext").textContent=String(idx+1).padStart(2,"0")+". "+q[0];$("visual").innerHTML="";
+ if(q[2]==="chat")$("visual").innerHTML='<div class="chat"><div class="time">现在</div><div class="bubble">今天好像没有昨天开心</div><div class="time">2分钟前</div><div class="bubble">今天过得开心吗？</div></div>';
+ if(q[2]==="chat2")$("visual").innerHTML='<div class="chat dark"><div class="small">聊天记录</div><div class="bubble">你今天什么时候回来？</div></div>';
+ renderOptions("options",q[1],i=>{choice=i;$("next").disabled=false;});
+ $("qnote").innerHTML=q[2]&&!["chat","chat2"].includes(q[2])?formatNotice(q[2]):"";
+ $("qnote").classList.remove("note-tone-0","note-tone-1","note-tone-2","note-tone-3");$("qnote").classList.add("note-tone-"+(idx%4));
+ $("qnote").classList.toggle("hidden",!$("qnote").textContent);
+ $("next").textContent=idx===14?"提交测试":"确认选择";$("next").disabled=true;show("quiz");
+}
+$("start").onclick=()=>beginStage(0);
+$("stageGo").onclick=()=>{idx=idx===0?0:idx;renderQ();};
+$("doneGo").onclick=()=>{let next=Number($("doneGo").dataset.next);if(next===4){idx=14;beginStage(4);}else{idx=[0,3,7,11][next];beginStage(next);}};
+$("next").onclick=()=>{
+ if(choice===null)return;
+ score+=[0,1,2,5][choice];idx++;
+ if(idx===3){completeStage(0);return;}
+ if(idx===7){completeStage(1);return;}
+ if(idx===11){completeStage(2);return;}
+ if(idx===14){completeStage(3);return;}
+ if(idx===15){renderResult();return;}
+ renderQ();
+};
+const bands=[
+{min:0,max:15,level:"低接触倾向",status:"正常",color:"#43b96b",text:"受访者具有较强的异常识别意识，能够对非正常接触行为保持警惕。目前未发现明显的接触依赖倾向。建议继续保持正常生活习惯，避免主动接触身份不明的个体。"},
+{min:16,max:30,level:"轻度接触倾向",status:"基本正常",color:"#9bbd54",text:"受访者可能已经注意到部分异常现象，但仍能够维持基本的个人判断。建议减少不必要的接触行为，避免对陌生个体产生过度关注。"},
+{min:31,max:45,level:"中度接触倾向",status:"需要关注",color:"#d4a23c",text:"受访者对异常现象的接受程度有所提高，部分异常经历可能已经影响日常认知。建议留意近期记忆变化，并避免独自确认异常信息。"},
+{min:46,max:60,level:"高度接触倾向",status:"异常",color:"#df7045",text:"受访者对异常接触行为表现出明显适应性，部分记忆及身份认知可能已经受到影响。不建议继续主动接触相关个体。请勿尝试恢复缺失记忆。"},
+{min:61,max:75,level:"深度接触倾向",status:"超出常规范围",color:"#df4249",text:"受访者已表现出较高程度的异常接触适应性。常规评估方式无法准确判断受访者当前状态。建议停止一切自主确认行为，等待进一步处理。"}
+];
+function renderResult(){
+ const r=bands.find(x=>score>=x.min&&score<=x.max);$("score").textContent=score+" / 75";$("level").textContent=r.level;$("status").textContent=r.status;$("resultText").textContent=r.text;
+ ["level","status","resultText"].forEach(id=>$(id).style.color=r.color);
+ const details=bands.map(b=>`<div class="rating-row"><strong style="color:${b.color}">${b.min}—${b.max}分｜${b.level}</strong><span>${b.text}</span><em style="color:${b.color}">评估结果：${b.status}</em></div>`).join("");$("ratingDetails").innerHTML=details;show("result");
+}
+$("openRating").onclick=()=>$("ratingModal").classList.remove("hidden");$("closeRating").onclick=()=>$("ratingModal").classList.add("hidden");
+$("continueAnomaly").onclick=()=>{ai=0;renderA();};
+function openExitModal(){
+ yesCount=0;modalStack=[];const host=$("exitModal");host.classList.remove("hidden");host.innerHTML="";
+ addExitLayer();
+}
+function addWhyCloud(count){
+ const host=$("exitModal");
+ const old=host.querySelector(".why-cloud");if(old)old.remove();
+ const cloud=document.createElement("div");cloud.className="why-cloud";
+ const total=Math.min(2**(count-1),512);
+ for(let i=0;i<total;i++){
+  const word=document.createElement("span");word.textContent="为什么";
+  const x=(i*37.17+11)%100, y=(i*61.73+7)%100;
+  word.style.left=x+"%";word.style.top=y+"%";
+  word.style.transform=`translate(-50%,-50%) rotate(${(i*29)%46-23}deg)`;
+  word.style.fontSize=(12+(i%5)*3)+"px";
+  cloud.appendChild(word);
+ }
+ cloud.style.zIndex=String(100+modalStack.length);
+ host.appendChild(cloud);
+}
+function addExitLayer(){
+ const host=$("exitModal"),depth=modalStack.length,card=document.createElement("div");
+ card.className="modal-card exit-layer";
+ const offset=Math.min(depth*16,window.innerWidth<600?54:144),rise=Math.min(depth*13,window.innerHeight<700?72:117);
+ card.style.transform=`translate(-50%,-50%) translate(${offset}px,${-rise}px)`;
+ card.style.zIndex=String(101+depth);
+ card.innerHTML=`<h2>你确定吗？</h2><div class="actions"><button class="btn exit-yes">是</button><button class="btn subtle exit-no">否</button></div>`;
+ host.appendChild(card);modalStack.push(card);
+ if(yesCount>=10){card.classList.add("locked-layer");card.querySelector(".exit-yes").disabled=true;card.querySelector(".exit-yes").classList.add("locked");card.querySelector(".exit-yes").textContent="已锁定";}
+ card.querySelector(".exit-yes").onclick=()=>{
+  if(yesCount>=10)return;
+  yesCount++;
+  if(yesCount>=2)addWhyCloud(yesCount);
+  if(yesCount>=10){
+   host.querySelectorAll(".exit-layer").forEach(layer=>{layer.classList.add("locked-layer");const b=layer.querySelector(".exit-yes");b.disabled=true;b.classList.add("locked");b.textContent="已锁定";});
+   addExitLayer();
+  }else addExitLayer();
+ };
+ card.querySelector(".exit-no").onclick=()=>{
+  const proceedToQuestion18 = yesCount >= 10;
+  host.classList.add("hidden");
+  host.innerHTML="";
+  modalStack=[];
+  if(proceedToQuestion18){ai=2;renderA();}
+  else show("result");
+ };
+}
+$("endTest").onclick=openExitModal;
+function showToast(message,duration=1900){const t=$("signalToast");t.innerHTML=message;t.classList.remove("hidden");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.add("hidden"),duration);}
+function renderA(){
+ choice=null;waitingForD=false;let q=AQ[ai];$("aProgress").textContent=(16+ai)+" / 19";$("aBar").style.width=((ai+1)/4*100)+"%";$("aNo").textContent="QUESTION "+(16+ai);$("aText").textContent=(16+ai)+". "+q[0];
+ $("aNote").innerHTML=formatNotice(q[2]);$("aNote").classList.remove("hidden","note-tone-0","note-tone-1","note-tone-2","note-tone-3");$("aNote").classList.add("note-tone-"+(ai%4));
+ renderOptions("aOptions",q[1],i=>{
+   const buttons=[...document.querySelectorAll("#aOptions .option")];
+   if(ai===0&&i===3){buttons[i].classList.add("selected");choice=i;showToast("请勿打开门。");$("aNext").disabled=true;setTimeout(()=>$("aNext").disabled=false,1900);return;}
+   if(ai===1&&i===0){buttons[i].classList.add("selected");choice=i;showToast("你确定吗？",2100);$("aNext").disabled=true;setTimeout(()=>$("aNext").disabled=false,2100);return;}
+   if(ai===1&&i===1){buttons[i].classList.add("selected");choice=i;showToast("请勿尝试确认在场人数。");$("aNext").disabled=true;setTimeout(()=>$("aNext").disabled=false,1900);return;}
+   if(ai===1&&i===2){buttons[i].classList.add("selected");choice=i;showToast("无需确认。");$("aNext").disabled=true;setTimeout(()=>$("aNext").disabled=false,1900);return;}
+   if(ai===1&&i===3){buttons[i].classList.add("selected");choice=i;showToast("读取异常：▒░╳ 0x7F / ███ / 1█0∿∿ / 数据校验失败");$("aNext").disabled=true;setTimeout(()=>$("aNext").disabled=false,1900);return;}
+   if(ai===2){
+     buttons[i].classList.add("selected");choice=i;let messages={0:["原来你也想了解我吗？","So, you want to know me too?"] ,2:["要去哪里呢？","Where are you going?"],3:["你想见我吗？","Do you want to see me?","打开门。","Open the door."]};
+     if(messages[i]){let pair=messages[i];if(i===3){let n=(window.dOptionCount||0)%2;window.dOptionCount=(window.dOptionCount||0)+1;showToast(n===0?pair[0]:pair[2]);}else showToast(pair[0]);}
+     $("aNext").disabled=false;return;
+   }
+   if(ai===3){
+     if(i===0||i===1){buttons[i].classList.add("shake","locked");buttons[i].disabled=true;showToast("选项已锁定");return;}
+     if(i===2){
+       buttons[i].classList.add("selected");choice=i;
+       buttons[i].disabled=true;
+       $("aNext").disabled=true;
+       showToast("<i>我已经知道了</i>",2200);
+       setTimeout(()=>{
+         buttons[i].classList.add("shake","locked","selected");
+         buttons[i].disabled=true;
+         $("aNext").disabled=false;
+       },2200);
+       return;
+     }
+     if(i===3){buttons[i].classList.add("selected");choice=i;triggerDReveal();return;}
+   }
+   buttons[i].classList.add("selected");choice=i;$("aNext").disabled=false;
+ });
+ $("aNext").disabled=true;$("aNext").textContent=ai===3?"确认":"确认";show("anomaly");
+}
+function triggerDReveal(){
+ waitingForD=true;const words=$("dWords");words.innerHTML="";
+ for(let i=0;i<1200;i++){
+  let el=document.createElement("span");el.textContent="不需要了";
+  el.style.transform=`rotate(${(Math.random()*34-17).toFixed(1)}deg) translate(${(Math.random()*10-5).toFixed(1)}px,${(Math.random()*7-3.5).toFixed(1)}px)`;
+  el.style.fontSize=`${(10+Math.random()*8).toFixed(1)}px`;words.appendChild(el);
+ }
+ $("dReveal").classList.remove("hidden");$("dIdentity").classList.add("hidden");$("dFinal").classList.add("hidden");$("identityLoad").classList.add("hidden");$("finalLoad").classList.add("hidden");$("dConfirm").classList.add("hidden");$("dWords").classList.remove("hidden");
+ setTimeout(()=>{$("dWords").classList.add("hidden");$("identityLoad").classList.remove("hidden");},1900);
+ setTimeout(()=>{$("identityLoad").classList.add("hidden");$("dIdentity").classList.remove("hidden");},3500);
+ setTimeout(()=>{$("dIdentity").classList.add("hidden");$("finalLoad").classList.remove("hidden");},5100);
+ setTimeout(()=>{$("finalLoad").classList.add("hidden");$("dFinal").classList.remove("hidden");$("dConfirm").classList.remove("hidden");},6800);
+}
+$("dConfirm").onclick=()=>{if(!waitingForD)return;waitingForD=false;$("dReveal").classList.add("hidden");show("finalNotice");setTimeout(()=>{$("arcPopup").classList.remove("hidden");},2600);};
+$("aNext").onclick=()=>{if(choice===null)return;if(ai<3){ai++;renderA();}else if(choice===2){showToast("记录已提交。",1000);setTimeout(()=>{show("finalNotice");setTimeout(()=>$("arcPopup").classList.remove("hidden"),2600);},800);}};
+$("arcPopupConfirm").onclick=()=>{const card=$("arcPopup").querySelector(".modal-card");card.innerHTML='<h2>正在建立安全连接</h2><div class="loadbar"><span></span></div><p class="small">PLEASE WAIT</p>';setTimeout(()=>{$("arcPopup").classList.add("hidden");show("arc");},1800);};
+function typeLines(target,lines,delay,done){const el=$(target);el.innerHTML="";let i=0;function step(){if(i>=lines.length){if(done)done();return;}const row=document.createElement("span");row.className="typed-line";const line=lines[i++];row.textContent=line;if(line==="目标正在等待。"){row.classList.add("target-waiting");row.textContent="目标正在等待。 ♥";}el.appendChild(row);setTimeout(step,delay);}step();}
+function startArchive(){
+ show("archive");
+ $("recordLoading").classList.remove("hidden");
+ $("recordContent").innerHTML="";
+ $("supplementSection").classList.add("hidden");
+ $("fieldSection").classList.add("hidden");
+ $("archiveStamp").classList.add("hidden");
+ $("archiveLast").classList.add("hidden");
+ $("archiveWhisper").classList.add("hidden");
+ setTimeout(()=>{
+  $("recordLoading").classList.add("hidden");
+  const record=["关联状态：已建立。","接触对象：身份核对完成。","目标状态：已确认。","接触距离：无法测量。","接触对象数量：无法确认。","目标当前位置：已抵达。"];
+  typeLines("recordContent",record,520,()=>{
+   setTimeout(()=>{
+    $("supplementSection").classList.remove("hidden");
+    const supplement=["受访者无需再次提供个人信息。","无需确认接触对象的外貌特征。","无需确认双方是否存在既往接触。","该个体不受受访者记忆缺失影响。","该个体不受常规空间距离限制。"];
+    typeLines("supplementContent",supplement,430,()=>{
+     setTimeout(()=>{
+      $("fieldSection").classList.remove("hidden");
+      const field=["目标已抵达受访者所在位置。","目标已确认室内人员数量。","未检测到敲门行为。","未检测到脚步声。","未检测到门外存在 ▒░╳ 0x7F / ███ / ∿∿∅ / 0110 1█0 个体。","目标正在等待。"];
+      typeLines("fieldContent",field,650,()=>{
+       setTimeout(()=>{
+        $("archiveStamp").classList.remove("hidden");
+        $("archiveLast").classList.remove("hidden");
+        setTimeout(()=>$("archiveWhisper").classList.remove("hidden"),900);
+       },450);
+      });
+     },650);
+    });
+   },650);
+  });
+ },1450);
+}
+$("toArchive").onclick=startArchive;
+$("archiveRestart").onclick=()=>show("restartPage");
+$("restart").onclick=()=>show("restartPage");
+</script>
+</body>
+</html>
